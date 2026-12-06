@@ -19,6 +19,17 @@ if (!isset($_GET['id'])) {
     exit(); // Ensure script execution stops after redirect
 }
 
+// Check if the session is started
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Check if the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    header("Location: $refferer?message=You%20need%20to%20login%20first&type=error");
+    exit();
+}
+
 // Get the car ID from the GET parameter
 $car_id = $_GET['id'];
 
@@ -35,6 +46,12 @@ try {
 
     // Get the owner ID of the car
     $owner_id = $car->owner_id;
+
+    // Only the owner of the car or an admin can delete it
+    if ($owner_id != $_SESSION['user_id'] && (!isset($_SESSION['role']) || $_SESSION['role'] != 'admin')) {
+        header("Location: $refferer?message=You%20are%20not%20the%20owner%20of%20this%20car&type=error");
+        exit();
+    }
 
     // Construct the image path
     $image_path = $_SERVER['DOCUMENT_ROOT'] . '/Mini-PHP-Project/carya.tn/Resources/car_images/' . $car->image;
