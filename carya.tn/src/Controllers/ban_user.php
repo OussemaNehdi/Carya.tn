@@ -46,23 +46,12 @@ try {
     // Delete user's cars
     $cars_to_delete = $user_to_ban->getCarsByOwnerId();
     foreach ($cars_to_delete as $car) {
-        // Set the URL for the DELETE request
-        $api_url = "http://localhost/Mini-PHP-Project/carya.tn/src/controllers/delete_car.php?id=$car->id";
-
-        // Initialize cURL session
-        $curl = curl_init($api_url);
-        // Set cURL options
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        // Execute the cURL request
-        $response = curl_exec($curl);
-
-        // Check for errors
-        if ($response === false) {
-            throw new Exception('Curl error: ' . curl_error($curl));
+        // Delete the car and its image directly
+        $image_path = $_SERVER['DOCUMENT_ROOT'] . '/Mini-PHP-Project/carya.tn/Resources/car_images/' . $car->image;
+        $car->deleteCarById();
+        if (is_file($image_path)) {
+            unlink($image_path);
         }
-
-        // Close the cURL session
-        curl_close($curl);
     }
 
     // Commit the transaction
